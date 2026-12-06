@@ -71,21 +71,21 @@ function stillWaiting(set, after = 6000) {
 
 // ---- images -----------------------------------------------------------------------------
 
-// Thumbnails live on rbxcdn.com; when the browser can't load them directly (blocked
-// networks), fetch them through Wisp instead.
-function setImage(img, url) {
+// Thumbnails live on rbxcdn.com; always fetch them through Wisp. A direct CDN request
+// that stalls never fires onerror, which used to leave a permanent gray placeholder.
+async function setImage(img, url) {
 	if (!url) return;
-	img.onerror = async () => {
-		img.onerror = null;
-		try {
-			const net = await getNet();
-			const res = await net.request({ url, method: "GET", headers: [], credentials: "omit" });
-			if (res.status === 200 && res.body) img.src = URL.createObjectURL(new Blob([res.body]));
-		} catch {
-			// leave the placeholder
+	try {
+		const net = await getNet();
+		const res = await net.request({ url, method: "GET", headers: [], credentials: "omit" });
+		if (res.status === 200 && res.body) {
+			img.src = URL.createObjectURL(new Blob([res.body]));
+		} else {
+			console.warn("thumbnail failed", res.status, url);
 		}
-	};
-	img.src = url;
+	} catch (err) {
+		console.warn("thumbnail relay error", err, url);
+	}
 }
 
 // ---- recent ------------------------------------------------------------------------------
