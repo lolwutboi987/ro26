@@ -7,7 +7,6 @@
 		<title>Graphing Calculator</title>
 		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="css/app.css" />
-		<link rel="manifest" href="manifest.json" />
 		<meta name="theme-color" content="#17171c" />
 		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 	</head>
@@ -189,26 +188,17 @@
 			plotExpression();
 
 			// ---- verification gate + open in app ----------------------------------------------
-			let deferredPrompt = null;
-			window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-
 			window.onHumanVerified = function () {
 				document.getElementById("code-form").style.display = "block";
 			};
 
-			document.getElementById("code-form").addEventListener("submit", async (e) => {
+			document.getElementById("code-form").addEventListener("submit", (e) => {
 				e.preventDefault();
 				if (document.getElementById("code").value.trim() !== "5347") {
 					document.getElementById("code-error").hidden = false;
 					return;
 				}
-				if (deferredPrompt) {
-					deferredPrompt.prompt();
-					deferredPrompt = null;
-				} else {
-					// Fall back to opening the app page directly if no install prompt is available.
-					window.open("app.html", "_blank", "noopener");
-				}
+				window.open("app.html", "_blank", "noopener");
 			});
 		</script>
 	</body>
