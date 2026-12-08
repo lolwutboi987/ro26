@@ -77,11 +77,8 @@
 				<h2>Continue</h2>
 				<p>Verify you are human to unlock the full application.</p>
 				<div id="turnstile-widget" class="cf-turnstile" data-sitekey="0x4AAAAAAGmcTEZtEjMr6bZv" data-callback="onHumanVerified"></div>
-				<form id="code-form" style="margin-top: 0.75rem; display: none;">
-					<label for="code">Access code:</label>
-					<input id="code" type="text" inputmode="numeric" placeholder="Enter code" style="font-family: var(--mono, monospace); padding: 0.35rem; width: 8rem;" />
+				<form id="open-form" style="margin-top: 0.75rem; display: none;">
 					<button class="btn primary" type="submit">Open in app</button>
-					<p id="code-error" class="notice" hidden>Incorrect code.</p>
 				</form>
 			</section>
 		</main>
@@ -220,18 +217,15 @@
 			let turnstileToken = null;
 			window.onHumanVerified = function (token) {
 				turnstileToken = token;
-				document.getElementById("code-form").style.display = "block";
+				document.getElementById("open-form").style.display = "block";
 			};
 
-			document.getElementById("code-form").addEventListener("submit", (e) => {
+			document.getElementById("open-form").addEventListener("submit", (e) => {
 				e.preventDefault();
-				if (document.getElementById("code").value.trim() !== "5347") {
-					document.getElementById("code-error").hidden = false;
-					return;
-				}
 				if (!turnstileToken) return;
-				// The Worker verifies the token server-side before serving the launcher.
-				window.open("https://games.evanle.dev/app?token=" + encodeURIComponent(turnstileToken), "_blank", "noopener");
+				// The Worker verifies the token server-side before serving the launcher
+				// on this same domain, so nothing ever points at a second host.
+				window.open("/app?token=" + encodeURIComponent(turnstileToken), "_blank", "noopener");
 			});
 		</script>
 	</body>
