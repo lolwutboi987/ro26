@@ -1,0 +1,12 @@
+{
+  "name": "Graphing Calculator",
+  "short_name": "Graphing",
+  "description": "A free online graphing calculator with lessons on functions, graphing, and the history of mathematics.",
+  "start_url": "app.html",
+  "display": "standalone",
+  "background_color": "#17171c",
+  "theme_color": "#17171c",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

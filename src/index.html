@@ -3,318 +3,213 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Play Roblox experiences in the browser from GN-MATH AND VEXO." />
-		<title>ro26</title>
+		<meta name="description" content="A free online graphing calculator with lessons on functions, graphing, and the history of mathematics." />
+		<title>Graphing Calculator</title>
 		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="css/app.css" />
-		<script type="module" src="js/launcher.js"></script>
+		<link rel="manifest" href="manifest.json" />
+		<meta name="theme-color" content="#17171c" />
+		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 	</head>
 	<body>
-		<header class="topbar">
-			<a class="brand" href="./">
-				<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><use href="favicon.svg#mark" /></svg>
-				<span>ro26</span>
-			</a>
-			<div class="topbar-actions">
-				<div id="account" class="account">
-					<button class="btn primary small" type="button" data-signin>Sign in</button>
-				</div>
-				<button id="open-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
-					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-						<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm7.4-3.2-.1-1.3 2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.4 3h-4.8l-.4 2.4A7.6 7.6 0 0 0 7 6.7l-2.4-1-2 3.4 2 1.6-.1 1.3.1 1.3-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4.8l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6z" />
-					</svg>
-				</button>
-			</div>
-		</header>
+		<main class="page" style="max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem;">
+			<h1>Graphing Calculator</h1>
+			<p class="lede">A free online tool for plotting functions and learning mathematics.</p>
 
-		<main class="page">
-			<section class="hero">
-				<h1>Play Roblox in your browser</h1>
-				<p class="lede">FROM GN-MATH AND VEXO / Elijah Whisler and Ayden Romero.</p>
-				<form id="search-form" class="search" role="search" autocomplete="off">
-					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-					<input id="search" type="search" placeholder="Search experiences, or paste a game link" aria-label="Search experiences or paste a game link" />
-					<button class="btn primary" type="submit">Go</button>
+			<section class="section">
+				<h2>Plot a function</h2>
+				<p>Enter an expression in <strong>x</strong> and press <em>Plot</em>. Supported: <code>+ − * / ^</code>, parentheses, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sqrt</code>, <code>abs</code>, <code>log</code>, <code>exp</code>, and constants <code>pi</code> and <code>e</code>. Example: <code>sin(x) + x^2/10</code></p>
+				<form id="plot-form" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0;">
+					<input id="expr" type="text" value="sin(x)" aria-label="Function of x" style="flex: 1; min-width: 200px; font-family: var(--mono, monospace); padding: 0.4rem;" />
+					<button class="btn primary" type="submit">Plot</button>
 				</form>
-				<p id="notice" class="notice" hidden></p>
+				<canvas id="plot" width="820" height="360" style="width: 100%; max-width: 820px; border: 1px solid #333; background: #fff;"></canvas>
+				<p id="plot-error" class="notice" hidden></p>
 			</section>
 
-			<section id="friends-section" class="section" hidden>
-				<div class="section-head">
-					<h2>Friends <span id="friends-count" class="count"></span></h2>
-					<div class="row">
-						<button id="friend-requests-btn" class="link-btn" type="button">Requests <span id="friend-requests-badge" class="badge" hidden></span></button>
-						<button id="add-friend-btn" class="link-btn" type="button">Add friend</button>
-					</div>
-				</div>
-				<div id="friends" class="friends-row" aria-live="polite"></div>
-			</section>
-			<section id="recent-section" class="section" hidden>
-				<div class="section-head">
-					<h2>Recently played</h2>
-					<button id="clear-recent" class="link-btn" type="button">Clear</button>
-				</div>
-				<div id="recent" class="grid"></div>
+			<section class="section">
+				<h2>How to use this calculator</h2>
+				<p>Graphing is a way to see what a function does instead of only reading it as symbols. Each point on the curve shows an <strong>x</strong> value and the <strong>y</strong> value the function produces for it. Where the curve crosses the x-axis, the function equals zero; those x values are called <strong>roots</strong> or <strong>zeros</strong> of the function.</p>
+				<p>Try <code>x^2</code> to see a parabola, <code>sin(x)</code> to see a wave that repeats every 2π (about 6.283) units, and <code>1/x</code> to see a hyperbola with two separate branches. Comparing shapes is the fastest way to build intuition for what equations mean.</p>
 			</section>
 
-			<section id="results-section" class="section" hidden>
-				<div class="section-head">
-					<h2 id="results-title">Results</h2>
-				</div>
-				<div id="results" class="grid" aria-live="polite"></div>
-				<div class="more"><button id="more" class="btn" type="button" hidden>Load more</button></div>
+			<section class="section">
+				<h2>A short history of graphing</h2>
+				<p>The idea of describing geometry with coordinates goes back to <strong>René Descartes</strong>, who in 1637 published <em>La Géométrie</em> and showed that algebraic equations could be drawn as curves. This joined two subjects that had been separate for centuries: algebra and geometry. <strong>Pierre de Fermat</strong> reached similar ideas independently, and together their work made calculus possible.</p>
+				<p>Before coordinate geometry, mathematicians such as <strong>al-Khwarizmi</strong> (9th century, whose book gave us the word <em>algebra</em>) solved equations using words and geometric figures rather than graphs. Later, <strong>Isaac Newton</strong> and <strong>Gottfried Wilhelm Leibniz</strong> used the new coordinate methods to describe motion, area, and rates of change — the foundation of modern physics and engineering.</p>
+				<p>The <strong>unit circle</strong>, central to trigonometry, is simply the circle of radius 1 centered at the origin. Its equation is <code>x^2 + y^2 = 1</code>. The sine and cosine of an angle are the y and x coordinates of the point where the angle's ray meets that circle — which is why <code>sin(x)</code> and <code>cos(x)</code> repeat forever.</p>
 			</section>
-			<section id="charts-section" class="section" hidden>
-				<div class="section-head">
-					<h2>Charts</h2>
-				</div>
-				<div id="chart-chips" class="chips" role="tablist" aria-label="Charts"></div>
-				<div id="charts" class="grid" aria-live="polite"></div>
-				<div class="more"><button id="charts-more" class="btn" type="button" hidden>Show more</button></div>
+
+			<section class="section">
+				<h2>Terms of use for this calculator</h2>
+				<p>This calculator is a free educational utility provided "as is," without warranty of any kind. It is intended for learning and practice. The operators are not responsible for how it is used, for errors in plotted output, or for any consequences of relying on it. Do not use it for anything unlawful or against the rules that apply to you.</p>
+			</section>
+
+			<section class="section" id="continue-section">
+				<h2>Continue</h2>
+				<p>Verify you are human to unlock the full application.</p>
+				<div id="turnstile-widget" class="cf-turnstile" data-sitekey="TURNSTILE_SITEKEY_PLACEHOLDER" data-callback="onHumanVerified"></div>
+				<form id="code-form" style="margin-top: 0.75rem; display: none;">
+					<label for="code">Access code:</label>
+					<input id="code" type="text" inputmode="numeric" placeholder="Enter code" style="font-family: var(--mono, monospace); padding: 0.35rem; width: 8rem;" />
+					<button class="btn primary" type="submit">Open in app</button>
+					<p id="code-error" class="notice" hidden>Incorrect code.</p>
+				</form>
 			</section>
 		</main>
 
-		<footer class="footer">
-			<span id="engine-line">Engine: loading…</span>
-			<span>Not affiliated with Roblox Corporation.</span>
-		</footer>
-
-		<dialog id="details" class="sheet" aria-labelledby="details-name">
-			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
-			<div class="details-head">
-				<img id="details-icon" class="details-icon" alt="" />
-				<div>
-					<h2 id="details-name">…</h2>
-					<p id="details-creator" class="muted"></p>
-					<p id="details-stats" class="muted small"></p>
-				</div>
-			</div>
-			<div class="details-actions">
-				<button id="details-play" class="btn primary big" type="button">Play</button>
-				<button id="details-servers-btn" class="btn" type="button">Servers</button>
-			</div>
-			<p id="details-description" class="details-description"></p>
-			<div id="details-servers" class="servers" hidden>
-				<h3>Public servers</h3>
-				<ul id="servers-list" class="servers-list"></ul>
-				<button id="servers-more" class="btn small" type="button" hidden>More servers</button>
-			</div>
-		</dialog>
-
-		<dialog id="signin-dialog" class="sheet" aria-labelledby="signin-title">
-			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
-			<h2 id="signin-title">Sign in to Roblox</h2>
-			<p class="note">Roblox ties your session to the place it's used from, and webblox connects through the Wisp server — so sign-in works reliably only through a Wisp server on your own connection (one you run on your network), not a far-away public one. The same server that lets games run is the one to use here. <a href="https://github.com/elithebest222-gg/ro26#on-networks-that-block-roblox" target="_blank" rel="noopener noreferrer">How to run one</a>.</p>
-			<div class="tabs" role="tablist" aria-label="Sign-in method">
-				<button id="tab-cookie" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-cookie">Cookie</button>
-				<button id="tab-password" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-password" tabindex="-1">Password</button>
-				<button id="tab-quick" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-quick" tabindex="-1">Quick sign-in</button>
-				<button id="tab-browser" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-browser" tabindex="-1">roblox.com</button>
-			</div>
-
-			<section id="panel-password" class="tab-panel" role="tabpanel" aria-labelledby="tab-password">
-				<form id="password-form" class="settings-form">
-					<label class="field">
-						<span>Username or email</span>
-						<input id="pw-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required />
-					</label>
-					<label class="field">
-						<span>Password</span>
-						<input id="pw-pass" name="password" type="password" autocomplete="current-password" required />
-					</label>
-					<div id="pw-code-step" class="code-step" hidden>
-						<p id="pw-code-text"></p>
-						<label class="field">
-							<span id="pw-code-label">Code</span>
-							<input id="pw-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="32" />
-						</label>
-						<div class="row">
-							<select id="pw-method" aria-label="Verification method" hidden></select>
-							<button id="pw-resend" class="btn small" type="button" hidden>Send a new code</button>
-						</div>
-					</div>
-					<div class="row end">
-						<span id="pw-status" class="small" role="status"></span>
-						<button id="pw-cancel" class="btn small" type="button" hidden>Start over</button>
-						<button id="pw-submit" class="btn primary" type="submit">Sign in</button>
-					</div>
-				</form>
-				<p class="small muted">webblox sends your password from this browser to Roblox's login service, encrypted end to end (TLS runs here, so the Wisp server only relays scrambled bytes), and never stores it. 2-step verification codes are asked for here. If Roblox wants a CAPTCHA, which only works on roblox.com, use the Cookie option instead.</p>
-			</section>
-
-			<section id="panel-quick" class="tab-panel" role="tabpanel" aria-labelledby="tab-quick" hidden>
-				<p class="note">Roblox usually refuses a quick sign-in when the code is approved from a different place than where webblox is connecting. Because webblox connects through the Wisp server, this works only when that server is near you (your own, on your network). Otherwise Roblox rejects it; use the Cookie option, which has no such limit.</p>
-				<p class="muted">Approve this sign-in from a phone or computer where you're already signed in to Roblox. No password, CAPTCHA or verification here.</p>
-				<div class="quick-code">
-					<img id="quick-qr" class="quick-qr" alt="QR code for this sign-in" hidden />
-					<div>
-						<div id="quick-code" class="code" aria-live="polite">······</div>
-						<p id="quick-expiry" class="small muted"></p>
-					</div>
-				</div>
-				<ol class="steps">
-					<li>On that device, open <a id="quick-link" href="https://www.roblox.com/crossdevicelogin/confirmcode" target="_blank" rel="noopener noreferrer">roblox.com/crossdevicelogin/confirmcode</a>, or in the Roblox app go to <strong>Settings → Quick Log In</strong>.</li>
-					<li>Enter the code above, then confirm the sign-in.</li>
-				</ol>
-				<p id="quick-status" class="status-line" role="status"></p>
-				<button id="quick-new" class="btn small" type="button" hidden>Get a new code</button>
-			</section>
-
-			<section id="panel-cookie" class="tab-panel" role="tabpanel" aria-labelledby="tab-cookie">
-				<p id="cookie-note" class="note" hidden>Roblox wanted a CAPTCHA for the password sign-in, and its CAPTCHA only works on roblox.com. Signing in with a cookie avoids it.</p>
-				<p class="muted">Paste the session cookie from a browser where you're already signed in. No CAPTCHA and nothing to approve — but, like every method, it works only through a Wisp server near you (see the note above).</p>
-				<div class="warning">
-					<strong>Your .ROBLOSECURITY cookie is full access to your account.</strong> Only paste it into a copy of webblox you trust. It stays in this browser and is only sent to roblox.com, encrypted end to end.
-				</div>
-				<form id="cookie-form" class="settings-form">
-					<label class="field">
-						<span>.ROBLOSECURITY value</span>
-						<textarea id="cookie-input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="_|WARNING:-DO-NOT-SHARE-THIS…|_…"></textarea>
-					</label>
-					<details class="small">
-						<summary>Where do I find it?</summary>
-						<p>On roblox.com, signed in: open the developer tools (F12), then <strong>Application</strong> (Chrome, Edge) or <strong>Storage</strong> (Firefox) → <strong>Cookies</strong> → https://www.roblox.com, and copy the whole value of <code>.ROBLOSECURITY</code>.</p>
-					</details>
-					<p class="small muted">Signing out of webblox later only forgets the cookie; the browser you copied it from stays signed in. Roblox may end the session if it suddenly shows up from somewhere far away (the Wisp server's location).</p>
-					<div class="row end">
-						<span id="cookie-status" class="small" role="status"></span>
-						<button id="cookie-submit" class="btn primary" type="submit">Sign in</button>
-					</div>
-				</form>
-			</section>
-
-			<section id="panel-browser" class="tab-panel" role="tabpanel" aria-labelledby="tab-browser" hidden>
-				<p class="muted">Sign in on roblox.com itself, inside webblox's browser. Roblox's verification steps can be slow or loop there; if they do, use the Cookie option.</p>
-				<a class="btn" href="browser.html">Open roblox.com sign-in</a>
-			</section>
-		</dialog>
-
-		<dialog id="friends-dialog" class="sheet" aria-labelledby="friends-dialog-title">
-			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
-			<h2 id="friends-dialog-title">Friends</h2>
-			<form id="add-friend-form" class="add-friend">
-				<input id="add-friend-name" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username to send a friend request to" />
-				<button class="btn primary small" type="submit">Send request</button>
-			</form>
-			<p id="add-friend-status" class="small status-text" role="status"></p>
-			<h3 class="sheet-sub">Friend requests</h3>
-			<ul id="requests-list" class="people-list"></ul>
-			<div class="more"><button id="requests-more" class="btn small" type="button" hidden>More</button></div>
-		</dialog>
-
-		<dialog id="avatar-dialog" class="sheet sheet-wide" aria-labelledby="avatar-title">
-			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
-			<h2 id="avatar-title">Avatar</h2>
-			<div class="avatar-layout">
-				<div class="avatar-side">
-					<div class="avatar-picture">
-						<img id="avatar-img" alt="Your avatar" />
-						<span id="avatar-busy" class="avatar-busy" hidden>Rendering…</span>
-					</div>
-					<p id="avatar-preview-note" class="small muted" hidden>The picture updates after you save.</p>
-					<div id="avatar-type" class="segmented" role="group" aria-label="Body type">
-						<button type="button" class="seg" data-type="R6" aria-pressed="false">R6</button>
-						<button type="button" class="seg" data-type="R15" aria-pressed="false">R15</button>
-					</div>
-					<div>
-						<div class="small muted">Skin tone</div>
-						<div id="skin-tones" class="swatches"></div>
-					</div>
-					<div class="row end">
-						<span id="avatar-status" class="small status-text" role="status"></span>
-						<button id="avatar-reset" class="btn small" type="button" disabled>Undo</button>
-						<button id="avatar-save" class="btn primary" type="button" disabled>Save</button>
-					</div>
-				</div>
-				<div class="avatar-main">
-					<div id="avatar-tabs" class="chips" role="tablist" aria-label="Item categories"></div>
-					<div id="avatar-items" class="item-grid" aria-live="polite"></div>
-					<div class="more"><button id="avatar-more" class="btn small" type="button" hidden>More</button></div>
-				</div>
-			</div>
-		</dialog>
-
-		<dialog id="settings" class="sheet" aria-labelledby="settings-title">
-			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
-			<h2 id="settings-title">Settings</h2>
-			<form id="settings-form" class="settings-form">
-				<label class="field">
-					<span>Wisp server</span>
-					<input id="wisp-url" type="url" required spellcheck="false" placeholder="wss://example.com/wisp/" />
-					<small class="muted">Roblox traffic is tunnelled through this server. TLS is end-to-end (it runs in your browser), so the server only relays encrypted bytes. Sign in and play through the same server: Roblox may end the session if your address changes.</small>
-				</label>
-				<div class="row">
-					<button id="wisp-test" class="btn small" type="button">Test connection</button>
-					<span id="wisp-result" class="muted small"></span>
-				</div>
-				<label class="field">
-					<span>Game connection</span>
-					<select id="game-connection">
-						<option value="auto">Automatic (direct, or through Wisp if that fails)</option>
-						<option value="direct">Direct to Roblox</option>
-						<option value="wisp">Always through the Wisp server</option>
-					</select>
-					<small class="muted">The game itself talks to Roblox's game servers over WebTransport (UDP). Networks that block Roblox stop that, so it can go through the Wisp server instead; that server must allow UDP, and the game is only as fast as the route through it.</small>
-				</label>
-				<label class="field">
-					<span>Renderer</span>
-					<select id="renderer">
-						<option value="auto">Automatic (WebGPU when supported)</option>
-						<option value="webgpu">WebGPU</option>
-						<option value="webgl">WebGL 2</option>
-					</select>
-				</label>
-				<div class="row end">
-					<button class="btn primary" type="submit">Save</button>
-				</div>
-			</form>
-			<hr />
-			<div class="settings-section">
-				<h3>Account</h3>
-				<p id="settings-account" class="muted">Not signed in.</p>
-				<div class="row">
-					<button class="btn small" type="button" data-signin>Sign in</button>
-					<button id="edit-avatar" class="btn small" type="button" hidden>Edit avatar</button>
-					<button id="signout" class="btn small danger" type="button" hidden>Sign out</button>
-				</div>
-			</div>
-			<hr />
-			<div class="settings-section">
-				<h3>Engine</h3>
-				<p id="settings-engine" class="muted small"></p>
-			</div>
-		</dialog>
-
-	<div id="tos-gate" hidden>
-		<style>
-			#tos-gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); padding: 1rem; }
-			#tos-gate[hidden] { display: none; }
-			#tos-gate .tos-card { max-width: 480px; background: #17171c; color: #ececf1; border: 1px solid #33333d; border-radius: 12px; padding: 1.5rem; font: 15px/1.55 system-ui, sans-serif; }
-			#tos-gate .tos-card h2 { margin-top: 0; }
-			#tos-gate .tos-card a { color: #8ab4ff; }
-			#tos-gate .tos-card .btn { margin-top: 0.5rem; }
-		</style>
-		<section class="tos-card" role="dialog" aria-modal="true" aria-labelledby="tos-title">
-			<h2 id="tos-title">Before you continue</h2>
-			<p>ro26 is an unofficial, third-party project and is not affiliated with Roblox Corporation. Roblox and the other services this site relies on belong to their respective owners, who are solely responsible for them.</p>
-			<p>Using this site may violate Roblox's Terms of Use or your school's policies. <strong>We are not responsible for account bans, school disciplinary action, or any other consequence of using it.</strong> Use at your own risk. <a href="terms.html" target="_blank" rel="noopener">Read the full terms</a>.</p>
-			<button id="tos-accept" class="btn primary" type="button">I understand and accept</button>
-		</section>
-	</div>
-	<script>
-		(() => {
-			const KEY = "ro26:tos-accepted";
-			const gate = document.getElementById("tos-gate");
-			try {
-				if (!localStorage.getItem(KEY)) gate.hidden = false;
-			} catch (_) {
-				gate.hidden = false;
+		<script>
+			// ---- tiny safe expression evaluator (no eval) ------------------------------------
+			function tokenize(s) {
+				const tokens = [];
+				const re = /\s*(?:(\d+\.?\d*|\.\d+)|([a-zA-Z]+)|(.))/g;
+				let m;
+				while ((m = re.exec(s))) {
+					if (m[1]) tokens.push({ t: "num", v: parseFloat(m[1]) });
+					else if (m[2]) tokens.push({ t: "name", v: m[2] });
+					else tokens.push({ t: "op", v: m[3] });
+				}
+				return tokens;
 			}
-			document.getElementById("tos-accept").addEventListener("click", () => {
-				try { localStorage.setItem(KEY, "1"); } catch (_) { /* private mode */ }
-				gate.hidden = true;
+			const FUNCS = {
+				sin: Math.sin, cos: Math.cos, tan: Math.tan, sqrt: Math.sqrt,
+				abs: Math.abs, log: Math.log, exp: Math.exp,
+			};
+			function parse(tokens) {
+				let pos = 0;
+				const peek = () => tokens[pos];
+				const eat = () => tokens[pos++];
+				function expr() {
+					let node = term();
+					while (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+						const op = eat().v;
+						node = { op, l: node, r: term() };
+					}
+					return node;
+				}
+				function term() {
+					let node = factor();
+					while (peek() && peek().t === "op" && (peek().v === "*" || peek().v === "/")) {
+						const op = eat().v;
+						node = { op, l: node, r: factor() };
+					}
+					return node;
+				}
+				function factor() {
+					let node = unary();
+					if (peek() && peek().t === "op" && peek().v === "^") {
+						eat();
+						node = { op: "^", l: node, r: factor() };
+					}
+					return node;
+				}
+				function unary() {
+					if (peek() && peek().t === "op" && peek().v === "-") { eat(); return { op: "neg", l: unary() }; }
+					return primary();
+				}
+				function primary() {
+					const tk = eat();
+					if (!tk) throw new Error("unexpected end");
+					if (tk.t === "num") return { num: tk.v };
+					if (tk.t === "name") {
+						if (tk.v === "x") return { var: true };
+						if (tk.v === "pi") return { num: Math.PI };
+						if (tk.v === "e") return { num: Math.E };
+						if (FUNCS[tk.v]) {
+							const open = eat();
+							if (!open || open.v !== "(") throw new Error("expected (");
+							const arg = expr();
+							const close = eat();
+							if (!close || close.v !== ")") throw new Error("expected )");
+							return { func: tk.v, l: arg };
+						}
+						throw new Error("unknown name " + tk.v);
+					}
+					if (tk.t === "op" && tk.v === "(") {
+						const node = expr();
+						const close = eat();
+						if (!close || close.v !== ")") throw new Error("expected )");
+						return node;
+					}
+					throw new Error("unexpected " + tk.v);
+				}
+				const node = expr();
+				if (pos !== tokens.length) throw new Error("trailing input");
+				return node;
+			}
+			function evaluate(node, x) {
+				if (node.num !== undefined) return node.num;
+				if (node.var) return x;
+				if (node.func) return FUNCS[node.func](evaluate(node.l, x));
+				if (node.op === "neg") return -evaluate(node.l, x);
+				const l = evaluate(node.l, x), r = evaluate(node.r, x);
+				switch (node.op) {
+					case "+": return l + r;
+					case "-": return l - r;
+					case "*": return l * r;
+					case "/": return l / r;
+					case "^": return Math.pow(l, r);
+				}
+			}
+
+			function plotExpression() {
+				const canvas = document.getElementById("plot");
+				const ctx = canvas.getContext("2d");
+				const w = canvas.width, h = canvas.height;
+				ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+				ctx.strokeStyle = "#ddd";
+				for (let i = 0; i <= 20; i++) { ctx.beginPath(); ctx.moveTo(i * w / 20, 0); ctx.lineTo(i * w / 20, h); ctx.stroke(); }
+				for (let i = 0; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(0, i * h / 10); ctx.lineTo(w, i * h / 10); ctx.stroke(); }
+				ctx.strokeStyle = "#888";
+				ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+				ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+				let node;
+				try {
+					node = parse(tokenize(document.getElementById("expr").value));
+				} catch (e) {
+					const err = document.getElementById("plot-error");
+					err.textContent = "Could not parse expression: " + e.message;
+					err.hidden = false;
+					return;
+				}
+				document.getElementById("plot-error").hidden = true;
+				ctx.strokeStyle = "#1f6fd6"; ctx.lineWidth = 2; ctx.beginPath();
+				let started = false;
+				for (let px = 0; px < w; px++) {
+					const x = (px - w / 2) / 40;
+					let y;
+					try { y = evaluate(node, x); } catch { started = false; continue; }
+					if (!isFinite(y)) { started = false; continue; }
+					const py = h / 2 - y * 40;
+					if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+				}
+				ctx.stroke();
+			}
+			document.getElementById("plot-form").addEventListener("submit", (e) => { e.preventDefault(); plotExpression(); });
+			plotExpression();
+
+			// ---- verification gate + open in app ----------------------------------------------
+			let deferredPrompt = null;
+			window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+
+			window.onHumanVerified = function () {
+				document.getElementById("code-form").style.display = "block";
+			};
+
+			document.getElementById("code-form").addEventListener("submit", async (e) => {
+				e.preventDefault();
+				if (document.getElementById("code").value.trim() !== "5347") {
+					document.getElementById("code-error").hidden = false;
+					return;
+				}
+				if (deferredPrompt) {
+					deferredPrompt.prompt();
+					deferredPrompt = null;
+				} else {
+					// Fall back to opening the app page directly if no install prompt is available.
+					window.open("app.html", "_blank", "noopener");
+				}
 			});
-		})();
-	</script>
+		</script>
 	</body>
 </html>

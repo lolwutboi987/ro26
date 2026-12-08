@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Play Roblox experiences in the browser from GN-MATH AND VEXO." />
+		<title>ro26</title>
+		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="css/app.css" />
+		<script type="module" src="js/launcher.js"></script>
+	</head>
+	<body>
+		<header class="topbar">
+			<a class="brand" href="./">
+				<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><use href="favicon.svg#mark" /></svg>
+				<span>ro26</span>
+			</a>
+			<div class="topbar-actions">
+				<div id="account" class="account">
+					<button class="btn primary small" type="button" data-signin>Sign in</button>
+				</div>
+				<button id="open-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+						<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm7.4-3.2-.1-1.3 2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.4 3h-4.8l-.4 2.4A7.6 7.6 0 0 0 7 6.7l-2.4-1-2 3.4 2 1.6-.1 1.3.1 1.3-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4.8l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6z" />
+					</svg>
+				</button>
+			</div>
+		</header>
+
+		<main class="page">
+			<section class="hero">
+				<h1>Play Roblox in your browser</h1>
+				<p class="lede">FROM GN-MATH AND VEXO / Elijah Whisler and Ayden Romero.</p>
+				<form id="search-form" class="search" role="search" autocomplete="off">
+					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+					<input id="search" type="search" placeholder="Search experiences, or paste a game link" aria-label="Search experiences or paste a game link" />
+					<button class="btn primary" type="submit">Go</button>
+				</form>
+				<p id="notice" class="notice" hidden></p>
+			</section>
+
+			<section id="friends-section" class="section" hidden>
+				<div class="section-head">
+					<h2>Friends <span id="friends-count" class="count"></span></h2>
+					<div class="row">
+						<button id="friend-requests-btn" class="link-btn" type="button">Requests <span id="friend-requests-badge" class="badge" hidden></span></button>
+						<button id="add-friend-btn" class="link-btn" type="button">Add friend</button>
+					</div>
+				</div>
+				<div id="friends" class="friends-row" aria-live="polite"></div>
+			</section>
+			<section id="recent-section" class="section" hidden>
+				<div class="section-head">
+					<h2>Recently played</h2>
+					<button id="clear-recent" class="link-btn" type="button">Clear</button>
+				</div>
+				<div id="recent" class="grid"></div>
+			</section>
+
+			<section id="results-section" class="section" hidden>
+				<div class="section-head">
+					<h2 id="results-title">Results</h2>
+				</div>
+				<div id="results" class="grid" aria-live="polite"></div>
+				<div class="more"><button id="more" class="btn" type="button" hidden>Load more</button></div>
+			</section>
+			<section id="charts-section" class="section" hidden>
+				<div class="section-head">
+					<h2>Charts</h2>
+				</div>
+				<div id="chart-chips" class="chips" role="tablist" aria-label="Charts"></div>
+				<div id="charts" class="grid" aria-live="polite"></div>
+				<div class="more"><button id="charts-more" class="btn" type="button" hidden>Show more</button></div>
+			</section>
+		</main>
+
+		<footer class="footer">
+			<span id="engine-line">Engine: loading…</span>
+			<span>Not affiliated with Roblox Corporation.</span>
+		</footer>
+
+		<dialog id="details" class="sheet" aria-labelledby="details-name">
+			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
+			<div class="details-head">
+				<img id="details-icon" class="details-icon" alt="" />
+				<div>
+					<h2 id="details-name">…</h2>
+					<p id="details-creator" class="muted"></p>
+					<p id="details-stats" class="muted small"></p>
+				</div>
+			</div>
+			<div class="details-actions">
+				<button id="details-play" class="btn primary big" type="button">Play</button>
+				<button id="details-servers-btn" class="btn" type="button">Servers</button>
+			</div>
+			<p id="details-description" class="details-description"></p>
+			<div id="details-servers" class="servers" hidden>
+				<h3>Public servers</h3>
+				<ul id="servers-list" class="servers-list"></ul>
+				<button id="servers-more" class="btn small" type="button" hidden>More servers</button>
+			</div>
+		</dialog>
+
+		<dialog id="signin-dialog" class="sheet" aria-labelledby="signin-title">
+			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
+			<h2 id="signin-title">Sign in to Roblox</h2>
+			<p class="note">Roblox ties your session to the place it's used from, and webblox connects through the Wisp server — so sign-in works reliably only through a Wisp server on your own connection (one you run on your network), not a far-away public one. The same server that lets games run is the one to use here. <a href="https://github.com/elithebest222-gg/ro26#on-networks-that-block-roblox" target="_blank" rel="noopener noreferrer">How to run one</a>.</p>
+			<div class="tabs" role="tablist" aria-label="Sign-in method">
+				<button id="tab-cookie" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-cookie">Cookie</button>
+				<button id="tab-password" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-password" tabindex="-1">Password</button>
+				<button id="tab-quick" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-quick" tabindex="-1">Quick sign-in</button>
+				<button id="tab-browser" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-browser" tabindex="-1">roblox.com</button>
+			</div>
+
+			<section id="panel-password" class="tab-panel" role="tabpanel" aria-labelledby="tab-password">
+				<form id="password-form" class="settings-form">
+					<label class="field">
+						<span>Username or email</span>
+						<input id="pw-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required />
+					</label>
+					<label class="field">
+						<span>Password</span>
+						<input id="pw-pass" name="password" type="password" autocomplete="current-password" required />
+					</label>
+					<div id="pw-code-step" class="code-step" hidden>
+						<p id="pw-code-text"></p>
+						<label class="field">
+							<span id="pw-code-label">Code</span>
+							<input id="pw-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="32" />
+						</label>
+						<div class="row">
+							<select id="pw-method" aria-label="Verification method" hidden></select>
+							<button id="pw-resend" class="btn small" type="button" hidden>Send a new code</button>
+						</div>
+					</div>
+					<div class="row end">
+						<span id="pw-status" class="small" role="status"></span>
+						<button id="pw-cancel" class="btn small" type="button" hidden>Start over</button>
+						<button id="pw-submit" class="btn primary" type="submit">Sign in</button>
+					</div>
+				</form>
+				<p class="small muted">webblox sends your password from this browser to Roblox's login service, encrypted end to end (TLS runs here, so the Wisp server only relays scrambled bytes), and never stores it. 2-step verification codes are asked for here. If Roblox wants a CAPTCHA, which only works on roblox.com, use the Cookie option instead.</p>
+			</section>
+
+			<section id="panel-quick" class="tab-panel" role="tabpanel" aria-labelledby="tab-quick" hidden>
+				<p class="note">Roblox usually refuses a quick sign-in when the code is approved from a different place than where webblox is connecting. Because webblox connects through the Wisp server, this works only when that server is near you (your own, on your network). Otherwise Roblox rejects it; use the Cookie option, which has no such limit.</p>
+				<p class="muted">Approve this sign-in from a phone or computer where you're already signed in to Roblox. No password, CAPTCHA or verification here.</p>
+				<div class="quick-code">
+					<img id="quick-qr" class="quick-qr" alt="QR code for this sign-in" hidden />
+					<div>
+						<div id="quick-code" class="code" aria-live="polite">······</div>
+						<p id="quick-expiry" class="small muted"></p>
+					</div>
+				</div>
+				<ol class="steps">
+					<li>On that device, open <a id="quick-link" href="https://www.roblox.com/crossdevicelogin/confirmcode" target="_blank" rel="noopener noreferrer">roblox.com/crossdevicelogin/confirmcode</a>, or in the Roblox app go to <strong>Settings → Quick Log In</strong>.</li>
+					<li>Enter the code above, then confirm the sign-in.</li>
+				</ol>
+				<p id="quick-status" class="status-line" role="status"></p>
+				<button id="quick-new" class="btn small" type="button" hidden>Get a new code</button>
+			</section>
+
+			<section id="panel-cookie" class="tab-panel" role="tabpanel" aria-labelledby="tab-cookie">
+				<p id="cookie-note" class="note" hidden>Roblox wanted a CAPTCHA for the password sign-in, and its CAPTCHA only works on roblox.com. Signing in with a cookie avoids it.</p>
+				<p class="muted">Paste the session cookie from a browser where you're already signed in. No CAPTCHA and nothing to approve — but, like every method, it works only through a Wisp server near you (see the note above).</p>
+				<div class="warning">
+					<strong>Your .ROBLOSECURITY cookie is full access to your account.</strong> Only paste it into a copy of webblox you trust. It stays in this browser and is only sent to roblox.com, encrypted end to end.
+				</div>
+				<form id="cookie-form" class="settings-form">
+					<label class="field">
+						<span>.ROBLOSECURITY value</span>
+						<textarea id="cookie-input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="_|WARNING:-DO-NOT-SHARE-THIS…|_…"></textarea>
+					</label>
+					<details class="small">
+						<summary>Where do I find it?</summary>
+						<p>On roblox.com, signed in: open the developer tools (F12), then <strong>Application</strong> (Chrome, Edge) or <strong>Storage</strong> (Firefox) → <strong>Cookies</strong> → https://www.roblox.com, and copy the whole value of <code>.ROBLOSECURITY</code>.</p>
+					</details>
+					<p class="small muted">Signing out of webblox later only forgets the cookie; the browser you copied it from stays signed in. Roblox may end the session if it suddenly shows up from somewhere far away (the Wisp server's location).</p>
+					<div class="row end">
+						<span id="cookie-status" class="small" role="status"></span>
+						<button id="cookie-submit" class="btn primary" type="submit">Sign in</button>
+					</div>
+				</form>
+			</section>
+
+			<section id="panel-browser" class="tab-panel" role="tabpanel" aria-labelledby="tab-browser" hidden>
+				<p class="muted">Sign in on roblox.com itself, inside webblox's browser. Roblox's verification steps can be slow or loop there; if they do, use the Cookie option.</p>
+				<a class="btn" href="browser.html">Open roblox.com sign-in</a>
+			</section>
+		</dialog>
+
+		<dialog id="friends-dialog" class="sheet" aria-labelledby="friends-dialog-title">
+			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
+			<h2 id="friends-dialog-title">Friends</h2>
+			<form id="add-friend-form" class="add-friend">
+				<input id="add-friend-name" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username to send a friend request to" />
+				<button class="btn primary small" type="submit">Send request</button>
+			</form>
+			<p id="add-friend-status" class="small status-text" role="status"></p>
+			<h3 class="sheet-sub">Friend requests</h3>
+			<ul id="requests-list" class="people-list"></ul>
+			<div class="more"><button id="requests-more" class="btn small" type="button" hidden>More</button></div>
+		</dialog>
+
+		<dialog id="avatar-dialog" class="sheet sheet-wide" aria-labelledby="avatar-title">
+			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
+			<h2 id="avatar-title">Avatar</h2>
+			<div class="avatar-layout">
+				<div class="avatar-side">
+					<div class="avatar-picture">
+						<img id="avatar-img" alt="Your avatar" />
+						<span id="avatar-busy" class="avatar-busy" hidden>Rendering…</span>
+					</div>
+					<p id="avatar-preview-note" class="small muted" hidden>The picture updates after you save.</p>
+					<div id="avatar-type" class="segmented" role="group" aria-label="Body type">
+						<button type="button" class="seg" data-type="R6" aria-pressed="false">R6</button>
+						<button type="button" class="seg" data-type="R15" aria-pressed="false">R15</button>
+					</div>
+					<div>
+						<div class="small muted">Skin tone</div>
+						<div id="skin-tones" class="swatches"></div>
+					</div>
+					<div class="row end">
+						<span id="avatar-status" class="small status-text" role="status"></span>
+						<button id="avatar-reset" class="btn small" type="button" disabled>Undo</button>
+						<button id="avatar-save" class="btn primary" type="button" disabled>Save</button>
+					</div>
+				</div>
+				<div class="avatar-main">
+					<div id="avatar-tabs" class="chips" role="tablist" aria-label="Item categories"></div>
+					<div id="avatar-items" class="item-grid" aria-live="polite"></div>
+					<div class="more"><button id="avatar-more" class="btn small" type="button" hidden>More</button></div>
+				</div>
+			</div>
+		</dialog>
+
+		<dialog id="settings" class="sheet" aria-labelledby="settings-title">
+			<form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">✕</button></form>
+			<h2 id="settings-title">Settings</h2>
+			<form id="settings-form" class="settings-form">
+				<label class="field">
+					<span>Wisp server</span>
+					<input id="wisp-url" type="url" required spellcheck="false" placeholder="wss://example.com/wisp/" />
+					<small class="muted">Roblox traffic is tunnelled through this server. TLS is end-to-end (it runs in your browser), so the server only relays encrypted bytes. Sign in and play through the same server: Roblox may end the session if your address changes.</small>
+				</label>
+				<div class="row">
+					<button id="wisp-test" class="btn small" type="button">Test connection</button>
+					<span id="wisp-result" class="muted small"></span>
+				</div>
+				<label class="field">
+					<span>Game connection</span>
+					<select id="game-connection">
+						<option value="auto">Automatic (direct, or through Wisp if that fails)</option>
+						<option value="direct">Direct to Roblox</option>
+						<option value="wisp">Always through the Wisp server</option>
+					</select>
+					<small class="muted">The game itself talks to Roblox's game servers over WebTransport (UDP). Networks that block Roblox stop that, so it can go through the Wisp server instead; that server must allow UDP, and the game is only as fast as the route through it.</small>
+				</label>
+				<label class="field">
+					<span>Renderer</span>
+					<select id="renderer">
+						<option value="auto">Automatic (WebGPU when supported)</option>
+						<option value="webgpu">WebGPU</option>
+						<option value="webgl">WebGL 2</option>
+					</select>
+				</label>
+				<div class="row end">
+					<button class="btn primary" type="submit">Save</button>
+				</div>
+			</form>
+			<hr />
+			<div class="settings-section">
+				<h3>Account</h3>
+				<p id="settings-account" class="muted">Not signed in.</p>
+				<div class="row">
+					<button class="btn small" type="button" data-signin>Sign in</button>
+					<button id="edit-avatar" class="btn small" type="button" hidden>Edit avatar</button>
+					<button id="signout" class="btn small danger" type="button" hidden>Sign out</button>
+				</div>
+			</div>
+			<hr />
+			<div class="settings-section">
+				<h3>Engine</h3>
+				<p id="settings-engine" class="muted small"></p>
+			</div>
+		</dialog>
+
+	<div id="tos-gate" hidden>
+		<style>
+			#tos-gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); padding: 1rem; }
+			#tos-gate[hidden] { display: none; }
+			#tos-gate .tos-card { max-width: 480px; background: #17171c; color: #ececf1; border: 1px solid #33333d; border-radius: 12px; padding: 1.5rem; font: 15px/1.55 system-ui, sans-serif; }
+			#tos-gate .tos-card h2 { margin-top: 0; }
+			#tos-gate .tos-card a { color: #8ab4ff; }
+			#tos-gate .tos-card .btn { margin-top: 0.5rem; }
+		</style>
+		<section class="tos-card" role="dialog" aria-modal="true" aria-labelledby="tos-title">
+			<h2 id="tos-title">Before you continue</h2>
+			<p>ro26 is an unofficial, third-party project and is not affiliated with Roblox Corporation. Roblox and the other services this site relies on belong to their respective owners, who are solely responsible for them.</p>
+			<p>Using this site may violate Roblox's Terms of Use or your school's policies. <strong>We are not responsible for account bans, school disciplinary action, or any other consequence of using it.</strong> Use at your own risk. <a href="terms.html" target="_blank" rel="noopener">Read the full terms</a>.</p>
+			<button id="tos-accept" class="btn primary" type="button">I understand and accept</button>
+		</section>
+	</div>
+	<script>
+		(() => {
+			const KEY = "ro26:tos-accepted";
+			const gate = document.getElementById("tos-gate");
+			try {
+				if (!localStorage.getItem(KEY)) gate.hidden = false;
+			} catch (_) {
+				gate.hidden = false;
+			}
+			document.getElementById("tos-accept").addEventListener("click", () => {
+				try { localStorage.setItem(KEY, "1"); } catch (_) { /* private mode */ }
+				gate.hidden = true;
+			});
+		})();
+	</script>
+	</body>
+</html>
