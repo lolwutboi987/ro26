@@ -82,6 +82,10 @@ jobs:
         if: steps.decide.outputs.deploy == 'true'
         run: node scripts/build.mjs --engine "${{ inputs.engine || vars.WEBBLOX_ENGINE || 'local' }}"
 
+      - name: Keep the launcher off the public site (served only after Turnstile verification)
+        if: steps.decide.outputs.deploy == 'true'
+        run: rm -f _site/app.html
+
       - uses: actions/configure-pages@v5
         if: steps.decide.outputs.deploy == 'true'
 

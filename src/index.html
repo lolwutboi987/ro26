@@ -40,6 +40,35 @@
 			</section>
 
 			<section class="section">
+				<h2>Common function families</h2>
+				<p><strong>Linear functions</strong> (<code>f(x) = mx + b</code>) draw straight lines. The slope <em>m</em> tells you how steep the line is, and <em>b</em> is where it crosses the y-axis. Try <code>2*x + 1</code> and <code>-x + 4</code> to compare slopes.</p>
+				<p><strong>Quadratic functions</strong> (<code>f(x) = ax^2 + bx + c</code>) draw parabolas. When <em>a</em> is positive the curve opens upward like a bowl; when negative it opens downward. The turning point is called the <strong>vertex</strong>, and it is where the function reaches its minimum or maximum.</p>
+				<p><strong>Exponential functions</strong> (<code>f(x) = a * b^x</code>) grow or shrink by a constant factor instead of a constant amount. Try <code>exp(x)</code> to see growth that becomes steeper and steeper, which models populations, interest, and radioactive decay.</p>
+				<p><strong>Trigonometric functions</strong> such as <code>sin(x)</code> and <code>cos(x)</code> are periodic: they repeat the same wave forever. Their <strong>amplitude</strong> is how tall the wave is, and their <strong>period</strong> is how long one full cycle takes. These describe anything that oscillates, from sound waves to seasons.</p>
+			</section>
+
+			<section class="section">
+				<h2>Reading the coordinate plane</h2>
+				<p>The coordinate plane has two perpendicular axes: the horizontal <strong>x-axis</strong> and the vertical <strong>y-axis</strong>. Every point is an ordered pair <code>(x, y)</code>. The axes divide the plane into four <strong>quadrants</strong>: quadrant I (top right, both positive), quadrant II (top left), quadrant III (bottom left, both negative), and quadrant IV (bottom right).</p>
+				<p>When you plot <code>y = f(x)</code>, you are drawing the set of all points where the second coordinate is exactly the function's output for the first. This is why a vertical line can never be a function: one x would have to produce many y values, which breaks the rule that a function assigns exactly one output to each input.</p>
+			</section>
+
+			<section class="section">
+				<h2>Practice problems</h2>
+				<ol>
+					<li>Plot <code>x^2 - 4</code>. Where does the curve cross the x-axis, and why are there two such points?</li>
+					<li>Plot <code>sin(x)</code> and <code>cos(x)</code> one after the other. How far apart are their peaks? (This distance is called the <em>phase shift</em>.)</li>
+					<li>Plot <code>1/x</code>. What happens near <code>x = 0</code>, and what do the two branches approach as x grows very large or very negative?</li>
+					<li>Plot <code>x^3 - x</code>. How many times does it cross the x-axis? Compare with <code>x^2</code>, which only touches it once.</li>
+				</ol>
+			</section>
+
+			<section class="section">
+				<h2>Glossary</h2>
+				<p><strong>Function:</strong> a rule that assigns exactly one output to each input. <strong>Domain:</strong> the set of allowed inputs. <strong>Range:</strong> the set of outputs the function actually produces. <strong>Root (zero):</strong> an x value where <code>f(x) = 0</code>. <strong>Asymptote:</strong> a line the curve approaches but never quite reaches. <strong>Intercept:</strong> a point where the curve crosses an axis. <strong>Period:</strong> the length of one full cycle of a repeating function. <strong>Vertex:</strong> the turning point of a parabola. <strong>Continuous:</strong> a function you can draw without lifting your pen.</p>
+			</section>
+
+			<section class="section">
 				<h2>Terms of use for this calculator</h2>
 				<p>This calculator is a free educational utility provided "as is," without warranty of any kind. It is intended for learning and practice. The operators are not responsible for how it is used, for errors in plotted output, or for any consequences of relying on it. Do not use it for anything unlawful or against the rules that apply to you.</p>
 			</section>
@@ -47,7 +76,7 @@
 			<section class="section" id="continue-section">
 				<h2>Continue</h2>
 				<p>Verify you are human to unlock the full application.</p>
-				<div id="turnstile-widget" class="cf-turnstile" data-sitekey="TURNSTILE_SITEKEY_PLACEHOLDER" data-callback="onHumanVerified"></div>
+				<div id="turnstile-widget" class="cf-turnstile" data-sitekey="0x4AAAAAAGmcTEZtEjMr6bZv" data-callback="onHumanVerified"></div>
 				<form id="code-form" style="margin-top: 0.75rem; display: none;">
 					<label for="code">Access code:</label>
 					<input id="code" type="text" inputmode="numeric" placeholder="Enter code" style="font-family: var(--mono, monospace); padding: 0.35rem; width: 8rem;" />
@@ -188,7 +217,9 @@
 			plotExpression();
 
 			// ---- verification gate + open in app ----------------------------------------------
-			window.onHumanVerified = function () {
+			let turnstileToken = null;
+			window.onHumanVerified = function (token) {
+				turnstileToken = token;
 				document.getElementById("code-form").style.display = "block";
 			};
 
@@ -198,7 +229,9 @@
 					document.getElementById("code-error").hidden = false;
 					return;
 				}
-				window.open("app.html", "_blank", "noopener");
+				if (!turnstileToken) return;
+				// The Worker verifies the token server-side before serving the launcher.
+				window.open("https://games.evanle.dev/app?token=" + encodeURIComponent(turnstileToken), "_blank", "noopener");
 			});
 		</script>
 	</body>
