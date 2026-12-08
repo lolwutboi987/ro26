@@ -284,5 +284,37 @@
 				<p id="settings-engine" class="muted small"></p>
 			</div>
 		</dialog>
+
+	<div id="tos-gate" hidden>
+		<style>
+			#tos-gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); padding: 1rem; }
+			#tos-gate[hidden] { display: none; }
+			#tos-gate .tos-card { max-width: 480px; background: #17171c; color: #ececf1; border: 1px solid #33333d; border-radius: 12px; padding: 1.5rem; font: 15px/1.55 system-ui, sans-serif; }
+			#tos-gate .tos-card h2 { margin-top: 0; }
+			#tos-gate .tos-card a { color: #8ab4ff; }
+			#tos-gate .tos-card .btn { margin-top: 0.5rem; }
+		</style>
+		<section class="tos-card" role="dialog" aria-modal="true" aria-labelledby="tos-title">
+			<h2 id="tos-title">Before you continue</h2>
+			<p>ro26 is an unofficial, third-party project and is not affiliated with Roblox Corporation. Roblox and the other services this site relies on belong to their respective owners, who are solely responsible for them.</p>
+			<p>Using this site may violate Roblox's Terms of Use or your school's policies. <strong>We are not responsible for account bans, school disciplinary action, or any other consequence of using it.</strong> Use at your own risk. <a href="terms.html" target="_blank" rel="noopener">Read the full terms</a>.</p>
+			<button id="tos-accept" class="btn primary" type="button">I understand and accept</button>
+		</section>
+	</div>
+	<script>
+		(() => {
+			const KEY = "ro26:tos-accepted";
+			const gate = document.getElementById("tos-gate");
+			try {
+				if (!localStorage.getItem(KEY)) gate.hidden = false;
+			} catch (_) {
+				gate.hidden = false;
+			}
+			document.getElementById("tos-accept").addEventListener("click", () => {
+				try { localStorage.setItem(KEY, "1"); } catch (_) { /* private mode */ }
+				gate.hidden = true;
+			});
+		})();
+	</script>
 	</body>
 </html>

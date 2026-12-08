@@ -304,7 +304,15 @@ async function rendererOverrides(pref) {
 	if (pref === "webgpu") return { FFlagWasmPreferWebGPU: "True" };
 	try {
 		const adapter = navigator.gpu && (await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }));
-		if (adapter && (adapter.features.has("texture-compression-bc") || adapter.features.has("texture-compression-etc2"))) return {};
+		if (adapter) {
+			// Software WebGPU (SwiftShader/llvmpipe) is slower and flakier than plain WebGL on
+			// the same driver, so force WebGL there even when texture compression is supported.
+			const info = adapter.info || {};
+			const software = /swiftshader|llvmpipe|lavapipe|software|basic render/i.test(
+				[info.vendor, info.architecture, info.device, info.description].join(" ")
+			);
+			if (!software && (adapter.features.has("texture-compression-bc") || adapter.features.has("texture-compression-etc2"))) return {};
+		}
 	} catch {
 		// fall through to WebGL
 	}
