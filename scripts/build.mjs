@@ -159,6 +159,7 @@ await writeRoots();
 await copyScramjet();
 const engine = await installEngine();
 await writeFile(path.join(OUT, ".nojekyll"), "");
+await writeFile(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
 console.log(`Built ${path.relative(ROOT, OUT)}/ (${mb(await dirSize(OUT))})`);
