@@ -6,7 +6,7 @@
 		<meta name="description" content="A free online graphing calculator with lessons on functions, graphing, and the history of mathematics." />
 		<title>Graphing Calculator</title>
 		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="css/app.css" />
+		<link rel="stylesheet" href="landing.css" />
 		<meta name="theme-color" content="#17171c" />
 		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 	</head>
@@ -220,12 +220,19 @@
 				document.getElementById("open-form").style.display = "block";
 			};
 
-			document.getElementById("open-form").addEventListener("submit", (e) => {
+			document.getElementById("open-form").addEventListener("submit", async (e) => {
 				e.preventDefault();
 				if (!turnstileToken) return;
-				// The Worker verifies the token server-side before serving the launcher
-				// on this same domain, so nothing ever points at a second host.
-				window.open("/app?token=" + encodeURIComponent(turnstileToken), "_blank", "noopener");
+				// The Worker verifies the token server-side (POST body, not a URL) and sets
+				// the verified cookie; the launcher then opens on this same domain.
+				const res = await fetch("/app", {
+					method: "POST",
+					headers: { "content-type": "application/x-www-form-urlencoded" },
+					body: "token=" + encodeURIComponent(turnstileToken),
+				});
+				if (res.ok) {
+					window.open("/app", "_blank", "noopener");
+				}
 			});
 		</script>
 	</body>

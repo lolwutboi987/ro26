@@ -1,0 +1,47 @@
+/* Landing page only. Deliberately small and self-contained. */
+:root {
+  --bg: #17171c;
+  --ink: #ececf1;
+  --muted: #9a9aa6;
+  --line: #33333d;
+  --accent: #8ab4ff;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.page { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 1.8rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+p { margin: 0.5rem 0; }
+.lede { color: var(--muted); margin-top: 0; }
+.section { border-top: 1px solid var(--line); padding: 1rem 0; }
+.section:first-of-type { border-top: 0; }
+code { font-family: var(--mono); font-size: 0.9em; background: #22222a; padding: 0.1em 0.35em; border-radius: 4px; }
+a { color: var(--accent); }
+.btn {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #22222a;
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: #101018; border-color: var(--accent); }
+.btn:hover { filter: brightness(1.15); }
+input[type="text"], input[type="search"] {
+  font: inherit;
+  background: #101014;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.notice { color: #ff9a9a; }
+canvas { display: block; margin-top: 0.5rem; border-radius: 6px; }
+ol { padding-left: 1.4rem; }
+li { margin: 0.35rem 0; }

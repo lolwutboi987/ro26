@@ -82,9 +82,11 @@ jobs:
         if: steps.decide.outputs.deploy == 'true'
         run: node scripts/build.mjs --engine "${{ inputs.engine || vars.WEBBLOX_ENGINE || 'local' }}"
 
-      - name: Keep the launcher and browser shell off the public site (served only after Turnstile verification)
+      - name: Keep the launcher and browser shell off the public site, and strip source maps
         if: steps.decide.outputs.deploy == 'true'
-        run: rm -f _site/app.html _site/browser.html
+        run: |
+          rm -f _site/app.html _site/browser.html
+          find _site -name '*.map' -delete
 
       - uses: actions/configure-pages@v5
         if: steps.decide.outputs.deploy == 'true'
