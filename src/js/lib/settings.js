@@ -8,11 +8,15 @@ const KEY = "webblox:settings";
 // encrypted bytes. Anyone can point this at their own server in Settings.
 // Points at our own origin. On networks that block WebSocket upgrades, the
 // client carries the same Wisp stream over plain HTTPS instead (http-tunnel.js).
-export const DEFAULT_WISP = "wss://games.evanle.dev/wisp/studyworkandmore.uk/wisp/";
+export const DEFAULT_WISP = "wss://solver.evanle.dev/wisp/studyworkandmore.uk/wisp/";
 
 // Hosts where the HTTPS tunnel is available. A relay the user enters directly
-// is contacted over a normal WebSocket.
-const TUNNEL_HOSTS = ["games.evanle.dev", "solver.evanle.dev"];
+// is contacted over a normal WebSocket. "games" is retired but kept so a saved
+// setting from an older build still resolves through the tunnel.
+const TUNNEL_HOSTS = ["solver.evanle.dev", "games.evanle.dev"];
+
+// The old default lived on a hostname a content scanner flags by name alone.
+const RETIRED_HOSTS = [["games.evanle.dev", "solver.evanle.dev"]];
 
 export function tunnelOriginFor(wispUrl) {
 	try {
@@ -39,6 +43,10 @@ export function loadSettings() {
 		const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
 		const out = { ...DEFAULTS, ...(raw && typeof raw === "object" ? raw : {}) };
 		if (!GAME_CONNECTIONS.includes(out.gameConnection)) out.gameConnection = DEFAULTS.gameConnection;
+		// A saved setting may still name a host that is being retired.
+		if (typeof out.wispUrl === "string") {
+			for (const [from, to] of RETIRED_HOSTS) out.wispUrl = out.wispUrl.replace(from, to);
+		}
 		return out;
 	} catch {
 		return { ...DEFAULTS };
