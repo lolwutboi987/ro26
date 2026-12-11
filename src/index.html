@@ -8,7 +8,7 @@
 		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="landing.css" />
 		<meta name="theme-color" content="#17171c" />
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+		<script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 	</head>
 	<body>
 		<main class="page" style="max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem;">
@@ -76,7 +76,7 @@
 			<section class="section" id="continue-section">
 				<h2>Continue</h2>
 				<p>Verify you are human to unlock the full application.</p>
-				<div id="turnstile-widget" class="cf-turnstile" data-sitekey="0x4AAAAAAGmcTEZtEjMr6bZv" data-callback="onHumanVerified"></div>
+				<div class="h-captcha" data-sitekey="4154a9c4-3eb0-4e34-a59a-9174618cafda" data-callback="onHumanVerified"></div>
 				<form id="open-form" style="margin-top: 0.75rem; display: none;">
 					<button class="btn primary" type="submit">Open in app</button>
 				</form>
@@ -214,21 +214,21 @@
 			plotExpression();
 
 			// ---- verification gate + open in app ----------------------------------------------
-			let turnstileToken = null;
+			let captchaToken = null;
 			window.onHumanVerified = function (token) {
-				turnstileToken = token;
+				captchaToken = token;
 				document.getElementById("open-form").style.display = "block";
 			};
 
 			document.getElementById("open-form").addEventListener("submit", async (e) => {
 				e.preventDefault();
-				if (!turnstileToken) return;
+				if (!captchaToken) return;
 				// The Worker verifies the token server-side (POST body, not a URL) and sets
 				// the verified cookie; the launcher then opens on this same domain.
 				const res = await fetch("/app", {
 					method: "POST",
 					headers: { "content-type": "application/x-www-form-urlencoded" },
-					body: "token=" + encodeURIComponent(turnstileToken),
+					body: "token=" + encodeURIComponent(captchaToken),
 				});
 				if (res.ok) {
 					window.open("/app", "_blank", "noopener");
