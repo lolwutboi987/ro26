@@ -5,6 +5,8 @@
 // arrive on a `text/event-stream` GET, upstream bytes leave as POST bodies.
 // Every packet is a normal HTTPS request to our own origin.
 
+import { tunnelOriginFor } from "./settings.js";
+
 const TUNNEL_PATH = "/vpn/";
 
 function tunnelBase(origin) {
@@ -141,4 +143,96 @@ export async function openHttpTunnel(origin, wispUrl, { signal } = {}) {
 /** The shape EpoxyClient accepts as its `transport` argument. */
 export function httpTunnelTransport(origin, wispUrl) {
 	return () => openHttpTunnel(origin, wispUrl);
+}
+
+/**
+ * A WebSocket-shaped adapter over the HTTPS tunnel, for code that expects a
+ * socket to the Wisp server. The game connection needs this: it opens its own
+ * Wisp stream for UDP, and a real WebSocket would hit the same upgrade block
+ * the tunnel exists to avoid.
+ */
+export class TunnelWebSocket {
+	static CONNECTING = 0;
+	static OPEN = 1;
+	static CLOSING = 2;
+	static CLOSED = 3;
+
+	constructor(url, { tunnelOrigin } = {}) {
+		this.url = url;
+		this.readyState = 0;
+		this.bufferedAmount = 0;
+		this.binaryType = "arraybuffer";
+		this.onopen = null;
+		this.onmessage = null;
+		this.onerror = null;
+		this.onclose = null;
+		this._closed = false;
+		this._origin = tunnelOrigin || tunnelOriginFor(url);
+		this._start(url);
+	}
+
+	async _start(url) {
+		if (!this._origin) {
+			this._fail(new Error("no tunnel origin for this host"));
+			return;
+		}
+		try {
+			const { read, write } = await openHttpTunnel(this._origin, url);
+			if (this._closed) return;
+			this._writer = write.getWriter();
+			this.readyState = 1;
+			this.onopen?.({});
+			this._pump(read);
+		} catch (err) {
+			this._fail(err);
+		}
+	}
+
+	async _pump(read) {
+		const reader = read.getReader();
+		try {
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done) break;
+				if (this._closed) return;
+				this.onmessage?.({ data: value });
+			}
+		} catch (err) {
+			this._fail(err);
+			return;
+		}
+		this._finish(1000);
+	}
+
+	send(data) {
+		if (this.readyState !== 1 || !this._writer) return;
+		const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+		this._writer.write(bytes).catch((err) => this._fail(err));
+	}
+
+	close(code = 1000) {
+		if (this._closed) return;
+		this._closed = true;
+		this.readyState = 3;
+		try {
+			this._writer?.close();
+		} catch (_) {
+			// already gone
+		}
+		this.onclose?.({ code });
+	}
+
+	_finish(code) {
+		if (this._closed) return;
+		this._closed = true;
+		this.readyState = 3;
+		this.onclose?.({ code });
+	}
+
+	_fail(err) {
+		if (this._closed) return;
+		this._closed = true;
+		this.readyState = 3;
+		this.onerror?.(err);
+	}
 }

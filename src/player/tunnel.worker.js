@@ -6,6 +6,8 @@
 
 import { TunnelWebTransport, WebTransportError } from "../js/lib/quic/webtransport.js";
 import { openWispUdp } from "../js/lib/quic/wisp-udp.js";
+import { TunnelWebSocket } from "../js/lib/http-tunnel.js";
+import { tunnelOriginFor } from "../js/lib/settings.js";
 import { RootStore, verifyServerChain } from "../js/lib/quic/x509.js";
 import { maskUrl } from "../js/lib/wt-shim.js";
 
@@ -141,7 +143,17 @@ async function openSession({ sid, url, hashes, origin }) {
 
 	report("tunnel-open", { url: host, wisp: config.wispUrl, pinned: hashes.length });
 	try {
-		sock = await openWispUdp(config.wispUrl, target.hostname.replace(/^\[|\]$/g, ""), Number(target.port || 443));
+		// On a network that blocks WebSocket upgrades, a real socket to the Wisp
+		// server never opens. The tunnel host is reached over plain HTTPS instead.
+		const wsOptions = tunnelOriginFor(config.wispUrl)
+			? { WebSocket: TunnelWebSocket }
+			: undefined;
+		sock = await openWispUdp(
+			config.wispUrl,
+			target.hostname.replace(/^\[|\]$/g, ""),
+			Number(target.port || 443),
+			wsOptions,
+		);
 	} catch (err) {
 		post({ t: "failed", message: `Wisp: ${err.message}` });
 		report("tunnel-fail", { url: host, ms: ms(), stage: "wisp", error: err.message });
