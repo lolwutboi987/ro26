@@ -89,6 +89,15 @@ one game tab can run at a time. Private servers are not supported yet.
 
 ### On networks that block Roblox
 
+**If the network blocks WebSocket upgrades entirely**, the Wisp server cannot be reached the usual
+way, and no relay will work — the block is on the connection type, not the destination. webblox
+handles this by carrying the same Wisp stream over ordinary HTTPS to `games.evanle.dev`, which
+holds the real WebSocket on Cloudflare's side. Every packet becomes a normal HTTPS request or a
+normal event-stream body, so a filter that blocks WebSocket upgrades has nothing to match. This is
+automatic when the Wisp URL is on `games.evanle.dev`; a relay you enter yourself is still contacted
+over a plain WebSocket. See `src/js/lib/http-tunnel.js` for the client and `worker/src/vpn.js` for
+the server.
+
 Everything except the game itself (sign-in, search, joining, assets) always goes through the Wisp
 server. The game connection is WebTransport (QUIC over UDP) to `*.qdmux.roblox.com`. Settings →
 *Game connection* decides how it travels:

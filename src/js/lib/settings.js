@@ -6,7 +6,23 @@ const KEY = "webblox:settings";
 // A public Wisp server so the site works out of the box. Traffic to Roblox is TLS
 // end-to-end (epoxy terminates TLS in the browser), so the Wisp server only relays
 // encrypted bytes. Anyone can point this at their own server in Settings.
+// Points at our own origin. On networks that block WebSocket upgrades, the
+// client carries the same Wisp stream over plain HTTPS instead (http-tunnel.js).
 export const DEFAULT_WISP = "wss://games.evanle.dev/wisp/studyworkandmore.uk/wisp/";
+
+// Hosts where the HTTPS tunnel is available. A relay the user enters directly
+// is contacted over a normal WebSocket.
+const TUNNEL_HOSTS = ["games.evanle.dev", "solver.evanle.dev"];
+
+export function tunnelOriginFor(wispUrl) {
+	try {
+		const url = new URL(wispUrl);
+		if (url.protocol !== "wss:" && url.protocol !== "ws:") return null;
+		return TUNNEL_HOSTS.includes(url.hostname) ? `https://${url.hostname}` : null;
+	} catch {
+		return null;
+	}
+}
 
 const DEFAULTS = Object.freeze({
 	wispUrl: DEFAULT_WISP,

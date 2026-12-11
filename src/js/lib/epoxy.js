@@ -2,17 +2,23 @@
 // so a static page can talk HTTPS to hosts that do not allow it via CORS.
 
 import initEpoxy, { EpoxyClient, EpoxyClientOptions, EpoxyHandlers } from "@mercuryworkshop/epoxy-tls";
-import { devRootCerts } from "./settings.js";
+import { devRootCerts, tunnelOriginFor } from "./settings.js";
+import { httpTunnelTransport } from "./http-tunnel.js";
 
 let wasmReady = null;
 
-export async function createEpoxyClient(wispUrl, { rootCerts = devRootCerts() } = {}) {
+export async function createEpoxyClient(wispUrl, { rootCerts = devRootCerts(), tunnel } = {}) {
 	wasmReady ||= initEpoxy();
 	await wasmReady;
 	const options = new EpoxyClientOptions();
 	options.user_agent = navigator.userAgent;
 	options.redirect_limit = 0;
 	if (rootCerts.length) options.pem_files = rootCerts;
+
+	// On a network that blocks WebSocket upgrades, carry the same Wisp stream
+	// over ordinary HTTPS. `tunnel: false` forces a real socket (diagnostics).
+	const origin = tunnel === false ? null : tunnelOriginFor(wispUrl);
+	if (origin) return new EpoxyClient(httpTunnelTransport(origin, wispUrl), options);
 	return new EpoxyClient(wispUrl, options);
 }
 
